@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="The Kamukama Review — a premium personal intellectual platform for law, faith, philosophy, public affairs, and personal reflections."
+    />
+    <title>About - The Kamukama Review</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="top-progress" id="topProgress"></div>
+
+    <header>
+      <div class="container nav">
+        <a href="index.html" class="brand">
+          <strong>The Kamukama Review</strong>
+          <span>Law · Faith · Ideas</span>
+        </a>
+
+        <nav>
+          <ul id="navMenu">
+            <li><a href="articles.html">Articles</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="newsletter.html">Newsletter</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <button class="icon-btn" id="searchBtn" title="Search">⌕</button>
+          <button class="icon-btn" id="darkBtn" title="Toggle dark mode">
+            ◐
+          </button>
+          <button class="menu-btn" id="menuBtn" title="Menu">☰</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- About -->
+      <section id="about">
+        <div class="container split">
+          <div class="portrait reveal"></div>
+
+          <div class="panel reveal">
+            <div class="kicker">About the Author</div>
+            <h2>A platform for law, society, faith, and public thought.</h2>
+            <p>
+              The Kamukama Review is designed as more than a blog. It is a
+              long-term intellectual archive and public platform for serious
+              writing.
+            </p>
+            <p>
+              It brings together legal scholarship, Christian conviction,
+              philosophical reflection, and commentary on the public questions
+              shaping Africa and the world.
+            </p>
+            <p>
+              The mission is to write with clarity, courage, discipline, and
+              moral seriousness, contributing to law, leadership, public
+              debate, and the formation of thoughtful readers.
+            </p>
+            <a href="#" class="btn primary">Read Full Story</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-grid">
+        <p>© 2026 The Kamukama Review. All rights reserved.</p>
+        <div class="footer-links">
+          <a href="#">Research Library</a>
+          <a href="#">Speaking</a>
+          <a href="#">Publications</a>
+          <a href="#">Contact</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Search Overlay and Article Modal (included on all pages for consistency) -->
+    <div class="search-overlay" id="searchOverlay">
+      <div class="search-box">
+        <div class="search-top">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search topics, cases, authors, categories..."
+          />
+          <button class="icon-btn" id="closeSearch">×</button>
+        </div>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+    </div>
+
+    <div class="article-modal" id="articleModal">
+      <div class="article-progress">
+        <span id="articleProgress"></span>
+      </div>
+      <div class="article-shell">
+        <button class="btn article-close" onclick="closeArticle()">
+          ← Back to site
+        </button>
+        <div class="article-cover"></div>
+        <article class="article-body">
+          <span class="tag" id="modalCategory">Law</span>
+          <h1 id="modalTitle">Article Title</h1>
+          <div class="author-row">
+            <span>By <strong>The Kamukama Review</strong></span>
+            <span id="modalMeta">January 2026 · 10 min read</span>
+          </div>
+          <!-- Article content will be injected here by script.js -->
+          <div id="modalContent"></div>
+          <div class="article-tools">
+            <button class="btn primary">Download PDF</button>
+            <button class="btn" onclick="shareArticle()">Share Article</button>
+            <button class="btn">Save to Reading List</button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>

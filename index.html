@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="The Kamukama Review — a premium personal intellectual platform for law, faith, philosophy, public affairs, and personal reflections."
+    />
+    <title>The Kamukama Review</title>
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="top-progress" id="topProgress"></div>
+
+    <header>
+      <div class="container nav">
+        <a href="index.html" class="brand">
+          <strong>The Kamukama Review</strong>
+          <span>Law · Faith · Ideas</span>
+        </a>
+
+        <nav>
+          <ul id="navMenu">
+            <li><a href="articles.html">Articles</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="newsletter.html">Newsletter</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <button class="icon-btn" id="searchBtn" title="Search">⌕</button>
+          <button class="icon-btn" id="darkBtn" title="Toggle dark mode">
+            ◐
+          </button>
+          <button class="menu-btn" id="menuBtn" title="Menu">☰</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="reveal">
+            <div class="kicker">Personal Intellectual Platform</div>
+            <h1>Ideas pursued with seriousness.</h1>
+            <p class="mission">
+              The Kamukama Review is an intellectual home for legal scholarship,
+              public commentary, Christian reflection, philosophy, and personal
+              essays — written for readers who believe ideas shape law, society,
+              character, and destiny.
+            </p>
+
+            <div class="hero-buttons">
+              <a href="articles.html" class="btn primary">Start Reading →</a>
+              <a href="about.html" class="btn">About the Author</a>
+            </div>
+          </div>
+
+          <article class="featured-card reveal" onclick="openArticle(0)">
+            <div class="featured-image"></div>
+            <div class="featured-content">
+              <span class="tag">Featured Essay</span>
+              <h2>
+                Constitutionalism, Character, and the Fragility of Public Trust
+              </h2>
+              <p>
+                A meditation on law, leadership, and the moral imagination
+                required to sustain democratic societies.
+              </p>
+              <div class="meta">
+                <span>Law & Public Affairs</span>
+                <span>·</span>
+                <span>12 min read</span>
+              </div>
+              <div class="hero-buttons">
+                <span class="btn">Read Essay</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Latest Articles -->
+      <section id="articles">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2>Latest Articles</h2>
+            <p>
+              Legal analysis, public thought, Christian reflection,
+              philosophical essays, and personal notes.
+            </p>
+          </div>
+
+          <div class="articles-grid" id="articlesGrid">
+            <!-- Articles will be rendered here by script.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories -->
+      <section id="categories">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2>Browse by Category</h2>
+            <p>
+              Each area serves as a dedicated room within the wider intellectual
+              house.
+            </p>
+          </div>
+
+          <div class="category-grid reveal">
+            <a href="law.html" class="category-card">
+              <h3>Law</h3>
+              <p>
+                Jurisprudence, constitutional law, criminal law, international
+                law, legal philosophy.
+              </p>
+            </a>
+
+            <a href="public-affairs.html" class="category-card">
+              <h3>Public Affairs</h3>
+              <p>
+                Governance, democracy, technology, African affairs, policy,
+                ethics, and society.
+              </p>
+            </a>
+
+            <a href="faith.html" class="category-card">
+              <h3>Faith</h3>
+              <p>
+                Sermons, Bible studies, Christian leadership, discipleship, and
+                biblical worldview.
+              </p>
+            </a>
+
+            <a href="philosophy.html" class="category-card">
+              <h3>Philosophy</h3>
+              <p>
+                Leadership, morality, relationships, purpose, human behaviour,
+                and deep thought.
+              </p>
+            </a>
+
+            <a href="journal.html" class="category-card">
+              <h3>Journal</h3>
+              <p>
+                Personal reflections, travel notes, book reflections, lessons,
+                and creative writing.
+              </p>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quote -->
+      <section>
+        <div class="container reveal">
+          <div class="quote-band">
+            <blockquote>
+              “The task of serious writing is not merely to express opinion, but
+              to discipline thought until it becomes worthy of public trust.”
+            </blockquote>
+            <cite>— Featured quote of the week</cite>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recommended Reading -->
+      <section>
+        <div class="container">
+          <div class="section-head reveal">
+            <h2>Recommended Reading</h2>
+            <p>Foundational pieces for new readers of The Kamukama Review.</p>
+          </div>
+
+          <div class="articles-grid" id="recommendedReadingGrid">
+            <!-- Recommended articles will be rendered here by script.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section id="about">
+        <div class="container split">
+          <div class="portrait reveal"></div>
+
+          <div class="panel reveal">
+            <div class="kicker">About the Author</div>
+            <h2>A platform for law, society, faith, and public thought.</h2>
+            <p>
+              The Kamukama Review is designed as more than a blog. It is a
+              long-term intellectual archive and public platform for serious
+              writing.
+            </p>
+            <a href="about.html" class="btn primary">Read Full Story</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-grid">
+        <p>© 2026 The Kamukama Review. All rights reserved.</p>
+        <div class="footer-links">
+          <a href="#">Research Library</a>
+          <a href="#">Speaking</a>
+          <a href="#">Publications</a>
+          <a href="#">Contact</a>
+        </div>
+      </div>
+    </footer>
+    <!-- Search Overlay -->
+    <div class="search-overlay" id="searchOverlay">
+      <div class="search-box">
+        <div class="search-top">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search topics, cases, authors, categories..."
+          />
+          <button class="icon-btn" id="closeSearch">×</button>
+        </div>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+    </div>
+    <!-- Article Modal -->
+    <div class="article-modal" id="articleModal">
+      <div class="article-progress">
+        <span id="articleProgress"></span>
+      </div>
+      <div class="article-shell">
+        <button class="btn article-close" onclick="closeArticle()">
+          ← Back to site
+        </button>
+        <div class="article-cover"></div>
+        <article class="article-body">
+          <span class="tag" id="modalCategory">Law</span>
+          <h1 id="modalTitle">Article Title</h1>
+          <div class="author-row">
+            <span>By <strong>The Kamukama Review</strong></span>
+            <span id="modalMeta">January 2026 · 10 min read</span>
+          </div>
+          <!-- Article content will be injected here by script.js -->
+          <div id="modalContent"></div>
+          <div class="article-tools">
+            <button class="btn primary">Download PDF</button>
+            <button class="btn" onclick="shareArticle()">Share Article</button>
+            <button class="btn">Save to Reading List</button>
+          </div>
+        </article>
+      </div>
+    </div>
+    <script src="script.js" defer></script>
+  </body>
+</html>
