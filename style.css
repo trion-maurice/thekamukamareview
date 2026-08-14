@@ -336,6 +336,7 @@ section {
   margin: 12px 0;
 }
 
+
 .article-card p {
   color: var(--muted);
   font-size: 0.95rem;
@@ -503,6 +504,8 @@ section {
   padding: 0 14px;
   font-size: 0.95rem;
 }
+
+
 
 footer {
   border-top: 1px solid var(--line);

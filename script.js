@@ -1,81 +1,68 @@
-const articles = [
-  {
-    title: "Constitutionalism, Character, and the Fragility of Public Trust",
-    category: "Law & Public Affairs",
-    excerpt: "A meditation on law, leadership, and the moral imagination required to sustain democratic societies.",
-    date: "January 18, 2026",
-    read: "12 min read",
-    keywords: "constitutional law democracy governance leadership public trust Africa",
-    content: `
-      <p>This is the full content for the 'Constitutionalism' article. In a real implementation, this would be a complete essay with proper formatting.</p>
-      <p>The design intentionally combines the atmosphere of an academic journal with the accessibility of a high-end editorial magazine. The purpose is to allow complex ideas to breathe without visual noise.</p>
-      <div class="pullquote">“A serious platform must do more than publish words; it must cultivate trust in the mind behind them.”</div>
-      <p>Articles may include footnotes, references, legal authorities, biblical citations, academic sources, and downloadable PDF versions where appropriate. The result is a platform capable of housing scholarship, commentary, and reflection in one coherent intellectual identity.</p>
-      <div class="notes">
-        <h3>References & Notes</h3>
-        <p>[1] Example footnote or legal citation. <br> [2] Example biblical, academic, or policy reference.</p>
-      </div>
-    `
-  },
-  {
-    title: "The Discipline of Hidden Faithfulness",
-    category: "Faith",
-    excerpt: "On character, obedience, ambition, and the spiritual formation of leaders.",
-    date: "January 12, 2026",
-    read: "9 min read",
-    keywords: "faith Christianity discipleship leadership character Bible",
-    content: `
-      <p>This is the full article content for 'The Discipline of Hidden Faithfulness'.</p>
-      <p>It explores themes of character, obedience, and the quiet, unseen work that underpins public life and leadership. True formation happens not in the spotlight, but in the disciplined, daily choices made when no one is watching.</p>
-    `
-  },
-  {
-    title: "Why Success Without Formation Becomes Dangerous",
-    category: "Philosophy",
-    excerpt: "A reflection on achievement, desire, responsibility, and the inner life.",
-    date: "January 8, 2026",
-    read: "8 min read",
-    keywords: "success morality character ambition human behaviour philosophy",
-    content: `<p>Full content for the 'Success Without Formation' article goes here.</p>`
-  },
-  {
-    title: "Notes from a Quiet Morning",
-    category: "Journal",
-    excerpt: "Personal observations on silence, books, prayer, and intellectual patience.",
-    date: "January 4, 2026",
-    read: "5 min read",
-    keywords: "journal personal reflection travel notes books prayer",
-    content: `<p>Full content for the 'Notes from a Quiet Morning' article goes here.</p>`
-  },
-  {
-    title: "Artificial Intelligence and the Future of Legal Responsibility",
-    category: "Public Affairs",
-    excerpt: "How emerging technologies challenge law, ethics, accountability, and public policy.",
-    date: "December 28, 2025",
-    read: "11 min read",
-    keywords: "AI artificial intelligence technology law ethics policy",
-    content: `<p>Full content for the 'Artificial Intelligence' article goes here.</p>`
-  },
-  {
-    title: "The Moral Architecture of Criminal Justice",
-    category: "Law",
-    excerpt: "Punishment, mercy, deterrence, rehabilitation, and the limits of state power.",
-    date: "December 19, 2025",
-    read: "14 min read",
-    keywords: "criminal law justice punishment jurisprudence legal philosophy",
-    content: `<p>Full content for 'The Moral Architecture of Criminal Justice' article goes here.</p>`
-  },
-  {
-    title: "On the Virtue of Reading Old Books",
-    category: "Philosophy",
-    excerpt:
-      "Exploring how classic literature and ancient philosophy shape modern thought and character.",
-    date: "February 05, 2026",
-    read: "8 min read",
-    keywords: "books reading philosophy history literature classics",
-    content: `<p>Full content for 'On the Virtue of Reading Old Books' article goes here.</p>`
+const PROJECT_ID = "kubw9i37";
+const DATASET = "production";
+
+const QUERY = encodeURIComponent(`*[_type == "article"] | order(date desc){
+  _id,
+  title,
+  category,
+  excerpt,
+  date,
+  readTime,
+  keywords,
+  content
+}`);
+
+const URL = `https://${PROJECT_ID}.api.sanity.io/v2021-10-21/data/query/${DATASET}?query=${QUERY}`;
+
+let articles = [];
+
+async function fetchArticlesFromSanity() {
+  try {
+    const response = await fetch(URL);
+    const data = await response.json();
+    
+    if (data.result && data.result.length > 0) {
+      articles = data.result.map(item => ({
+        _id: item._id,
+        title: item.title || "",
+        category: item.category || "General",
+        excerpt: item.excerpt || "",
+        date: item.date ? new Date(item.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "",
+        read: item.readTime || "5 min read",
+        keywords: item.keywords || "",
+        content: item.content || ""
+      }));
+
+      // Force render on the current page
+      renderCurrentPage();
+    }
+  } catch (error) {
+    console.error("Sanity fetch error:", error);
   }
-];
+}
+
+function renderCurrentPage() {
+  const path = window.location.pathname;
+  let pageName = path.substring(path.lastIndexOf("/") + 1) || "index.html";
+  
+  if (pageName === "articles.html") {
+    renderArticles("latestArticlesGrid");
+  } else if (pageName === "index.html" || pageName === "") {
+    renderArticles("articlesGrid");
+  } else if (pageName === "law.html") {
+    renderArticles("categoryArticlesGrid", "Law");
+  } else if (pageName === "faith.html") {
+    renderArticles("categoryArticlesGrid", "Faith");
+  } else if (pageName === "philosophy.html") {
+    renderArticles("categoryArticlesGrid", "Philosophy");
+  } else if (pageName === "public-affairs.html") {
+    renderArticles("categoryArticlesGrid", "Public Affairs");
+  } else if (pageName === "journal.html") {
+    renderArticles("categoryArticlesGrid", "Journal");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", fetchArticlesFromSanity);
 
 // Function to render articles into a grid
 function renderArticles(targetElementId, filterCategory = null, showDate = true) {
@@ -107,7 +94,7 @@ function renderArticles(targetElementId, filterCategory = null, showDate = true)
       <div class="meta">${metaContent}</div>
     `;
     targetGrid.appendChild(card);
-    observer.observe(card); // CRITICAL: Observe the new card for the reveal animation
+    observer.observe(card); // Observe the new card for the reveal animation
   });
 }
 
@@ -246,6 +233,23 @@ function openArticle(index) {
   }
 }
 
+// Modal handler for recommended or featured items directly from Sanity
+function openRecommendedModal(art) {
+  if (modalTitle && modalCategory && modalMeta && articleModal && articleProgress && modalContent) {
+    const formattedDate = art.date ? new Date(art.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) : "";
+    
+    modalTitle.textContent = art.title || "Untitled";
+    modalCategory.textContent = art.category || "General";
+    modalMeta.textContent = `${formattedDate ? formattedDate + ' · ' : ''}${art.readTime || art.read || '5 min read'}`;
+    modalContent.innerHTML = art.content || "<p>Article content coming soon.</p>";
+
+    articleModal.classList.add("active");
+    document.body.style.overflow = "hidden";
+    articleModal.scrollTop = 0;
+    articleProgress.style.width = "0%";
+  }
+}
+
 function closeArticle() {
   if (articleModal) {
     articleModal.classList.remove("active");
@@ -287,8 +291,19 @@ const newsletterForm = document.getElementById("newsletterForm");
 if (newsletterForm) {
   newsletterForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    alert("Thank you for subscribing to The Kamukama Review.");
-    newsletterForm.reset();
+    const emailInput = newsletterForm.querySelector('input[type="email"]');
+    if (emailInput && emailInput.value) {
+      const email = emailInput.value;
+      const whatsappNumber = "256777880569";
+      const message = encodeURIComponent(
+        `Hello, I would like to subscribe to The Kamukama Review newsletter with my email: ${email}`
+      );
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${message}`;
+
+      window.open(whatsappUrl, "_blank");
+
+      newsletterForm.reset();
+    }
   });
 }
 
@@ -321,50 +336,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // A map to associate page names with their rendering logic
   const pageRenderers = {
-    "index.html": () => {
-      renderArticles("articlesGrid");
-      const recommendedGrid = document.getElementById("recommendedReadingGrid");
-      if (recommendedGrid) {
-        const recommendedIndices = [1, 2, 3]; // Curated list
-        recommendedIndices.forEach(index => {
-          const article = articles[index];
-          const card = document.createElement("article");
-          card.className = "article-card reveal";
-          card.onclick = () => openArticle(index);
-          card.innerHTML = `
-            <span class="tag">${article.category}</span>
-            <div><h3>${article.title}</h3><p>${article.excerpt}</p></div>
-            <div class="meta"><span>${article.read}</span></div>`;
-          recommendedGrid.appendChild(card);
-          observer.observe(card); // Observe the newly created recommended card
-        });
-      }
-    },
-    "articles.html": () => {
-      renderArticles("latestArticlesGrid");
-      const recommendedArticlesGrid = document.getElementById("recommendedArticlesGrid");
-      if (recommendedArticlesGrid) {
-        // Render a curated list of recommended articles
-        const recommendedIndices = [1, 2, 3]; // Example: indices of recommended articles
-        const recommended = recommendedIndices.map(i => articles[i]);
-        recommended.forEach((article) => {
-          const originalIndex = articles.indexOf(article);
-          const card = document.createElement("article");
-          card.className = "article-card reveal";
-          card.onclick = () => openArticle(originalIndex);
-          card.innerHTML = `
-          <span class="tag">${article.category}</span>
-          <div>
-            <h3>${article.title}</h3>
-            <p>${article.excerpt}</p>
-          </div>
-          <div class="meta"><span>${article.read}</span></div>
-        `;
-          recommendedArticlesGrid.appendChild(card);
-          observer.observe(card); // Observe the newly created recommended card
-        });
-      }
-    },
+    "index.html": () => renderArticles("articlesGrid"),
+    "articles.html": () => renderArticles("latestArticlesGrid"),
     "law.html": () => renderArticles("categoryArticlesGrid", "Law"),
     "public-affairs.html": () => renderArticles("categoryArticlesGrid", "Public Affairs"),
     "faith.html": () => renderArticles("categoryArticlesGrid", "Faith"),
@@ -376,5 +349,162 @@ document.addEventListener("DOMContentLoaded", () => {
   if (pageRenderers[pageName]) {
     pageRenderers[pageName]();
   }
-
 });
+
+// Fetch Hero, Quote, and About content from Sanity
+async function fetchPageContent() {
+  try {
+    // 1. Fetch Hero Section
+    const heroData = await fetch(`https://${PROJECT_ID}.api.sanity.io/v2021-10-21/data/query/${DATASET}?query=*[_type == "hero"][0]`).then(r => r.json());
+    if (heroData.result) {
+      const kickerEl = document.querySelector('.hero .kicker');
+      const titleEl = document.querySelector('.hero h1');
+      const missionEl = document.querySelector('.hero .mission');
+      
+      if (kickerEl) kickerEl.textContent = heroData.result.kicker;
+      if (titleEl) titleEl.textContent = heroData.result.title;
+      if (missionEl) missionEl.textContent = heroData.result.mission;
+    }
+
+    // 2. Fetch Quote Section
+    const quoteData = await fetch(`https://${PROJECT_ID}.api.sanity.io/v2021-10-21/data/query/${DATASET}?query=*[_type == "quote"][0]`).then(r => r.json());
+    if (quoteData.result) {
+      const quoteEl = document.querySelector('.quote-band blockquote');
+      const citeEl = document.querySelector('.quote-band cite');
+      
+      if (quoteEl) quoteEl.textContent = `“${quoteData.result.quoteText}”`;
+      if (citeEl) citeEl.textContent = `— ${quoteData.result.author}`;
+    }
+
+    // 3. Fetch About Section
+    const aboutQuery = encodeURIComponent(`*[_type == "about"][0]{ heading, teaser, bio, "imageUrl": image.asset->url }`);
+    const aboutData = await fetch(`https://${PROJECT_ID}.api.sanity.io/v2021-10-21/data/query/${DATASET}?query=${aboutQuery}`).then(r => r.json());
+    if (aboutData.result) {
+      const aboutPanel = document.querySelector('#about .panel');
+      if (aboutPanel) {
+        const headingEl = aboutPanel.querySelector('h2');
+        if (headingEl && aboutData.result.heading) {
+          headingEl.textContent = aboutData.result.heading;
+        }
+
+        const firstP = aboutPanel.querySelector('p');
+        
+        if (aboutData.result.teaser && firstP) {
+          firstP.textContent = aboutData.result.teaser;
+        } else if (aboutData.result.bio && aboutData.result.bio.length > 0 && firstP) {
+          const firstBlock = aboutData.result.bio[0];
+          const text = firstBlock.children ? firstBlock.children.map(c => c.text).join('') : '';
+          firstP.textContent = text;
+        }
+      }
+
+      if (aboutData.result.imageUrl) {
+        const portraitEl = document.querySelector('.portrait');
+        if (portraitEl) {
+          portraitEl.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12)), url('${aboutData.result.imageUrl}')`;
+        }
+      }
+    }
+  } catch (error) {
+    console.error("Error fetching page content from Sanity:", error);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", fetchPageContent);
+
+// Fetch Curated Content, Recommended Reading, and Footer Info from Sanity Settings
+async function fetchCuratedAndFooterContent() {
+  try {
+    const settingsQuery = encodeURIComponent(`*[_type == "settings"][0]{
+      featuredArticle->{ _id, title, category, excerpt, date, readTime, keywords, content },
+      recommendedArticles[]->{ _id, title, category, excerpt, date, readTime, keywords, content },
+      tagline,
+      email,
+      twitter,
+      linkedin,
+      copyrightText
+    }`);
+
+    const settingsRes = await fetch(`https://${PROJECT_ID}.api.sanity.io/v2021-10-21/data/query/${DATASET}?query=${settingsQuery}`);
+    const settingsData = await settingsRes.json();
+
+    if (settingsData.result) {
+      const { featuredArticle, recommendedArticles, tagline, email, twitter, linkedin, copyrightText } = settingsData.result;
+
+      // 1. Render Featured Hero Essay
+      if (featuredArticle) {
+        const featuredCard = document.querySelector('.featured-card');
+        if (featuredCard) {
+          const tagEl = featuredCard.querySelector('.tag');
+          const titleEl = featuredCard.querySelector('h2');
+          const excerptEl = featuredCard.querySelector('p');
+          const metaSpans = featuredCard.querySelectorAll('.meta span');
+
+          if (tagEl) tagEl.textContent = 'Featured Essay';
+          if (titleEl) titleEl.textContent = featuredArticle.title;
+          if (excerptEl) excerptEl.textContent = featuredArticle.excerpt;
+          
+          if (metaSpans.length >= 3) {
+            metaSpans[0].textContent = featuredArticle.category || 'Law & Public Affairs';
+            metaSpans[2].textContent = featuredArticle.readTime || '10 min read';
+          }
+
+          featuredCard.onclick = () => openRecommendedModal(featuredArticle);
+        }
+      }
+
+      // 2. Render Curated Recommended Articles (Targets both #recommendedReadingGrid and #recommendedArticlesGrid)
+      if (recommendedArticles && recommendedArticles.length > 0) {
+        const recGrid = document.querySelector('#recommendedReadingGrid, #recommendedArticlesGrid');
+        if (recGrid) {
+          recGrid.innerHTML = ''; // Clear previous content
+
+          recommendedArticles.forEach((art) => {
+            const card = document.createElement("article");
+            card.className = "article-card reveal visible";
+            card.onclick = () => openRecommendedModal(art);
+
+            card.innerHTML = `
+              <span class="tag">${art.category || 'General'}</span>
+              <div>
+                <h3>${art.title}</h3>
+                <p>${art.excerpt || ''}</p>
+              </div>
+              <div class="meta">
+                <span>${art.readTime || '5 min read'}</span>
+              </div>
+            `;
+            recGrid.appendChild(card);
+            observer.observe(card);
+          });
+        }
+      }
+
+      // 3. Render Footer & Contact Details
+      if (tagline) {
+        const taglineEl = document.querySelector('footer .tagline, .footer-tagline');
+        if (taglineEl) taglineEl.textContent = tagline;
+      }
+      if (email) {
+        const emailLink = document.querySelector('a.social-email, a[href^="mailto:"]');
+        if (emailLink) emailLink.href = `mailto:${email}`;
+      }
+      if (twitter) {
+        const twitterLink = document.querySelector('a.social-twitter');
+        if (twitterLink) twitterLink.href = twitter;
+      }
+      if (linkedin) {
+        const linkedinLink = document.querySelector('a.social-linkedin');
+        if (linkedinLink) linkedinLink.href = linkedin;
+      }
+      if (copyrightText) {
+        const copyEl = document.querySelector('.footer-copyright');
+        if (copyEl) copyEl.textContent = copyrightText;
+      }
+    }
+  } catch (error) {
+    console.error("Error fetching curated content or settings from Sanity:", error);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", fetchCuratedAndFooterContent);
