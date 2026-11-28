@@ -50,53 +50,9 @@
         <div class="container">
           <div class="section-head reveal">
             <h2>Browse by Category</h2>
-            <p>
-              Each area serves as a dedicated room within the wider intellectual
-              house.
-            </p>
           </div>
 
-          <div class="category-grid reveal">
-            <a href="law.html" class="category-card">
-              <h3>Law</h3>
-              <p>
-                Jurisprudence, constitutional law, criminal law, international
-                law, legal philosophy.
-              </p>
-            </a>
-
-            <a href="public-affairs.html" class="category-card">
-              <h3>Public Affairs</h3>
-              <p>
-                Governance, democracy, technology, African affairs, policy,
-                ethics, and society.
-              </p>
-            </a>
-
-            <a href="faith.html" class="category-card">
-              <h3>Faith</h3>
-              <p>
-                Sermons, Bible studies, Christian leadership, discipleship, and
-                biblical worldview.
-              </p>
-            </a>
-
-            <a href="philosophy.html" class="category-card">
-              <h3>Philosophy</h3>
-              <p>
-                Leadership, morality, relationships, purpose, human behaviour,
-                and deep thought.
-              </p>
-            </a>
-
-            <a href="journal.html" class="category-card">
-              <h3>Journal</h3>
-              <p>
-                Personal reflections, travel notes, book reflections, lessons,
-                and creative writing.
-              </p>
-            </a>
-          </div>
+          <div class="category-grid reveal" id="categoryGrid" aria-busy="true"></div>
         </div>
       </section>
     </main>
@@ -169,11 +125,10 @@
         </button>
         <div class="article-cover"></div>
         <article class="article-body">
-          <span class="tag" id="modalCategory">Law</span>
-          <h1 id="modalTitle">Article Title</h1>
+          <span class="tag" id="modalCategory"></span>
+          <h1 id="modalTitle"></h1>
           <div class="author-row">
-            <span>By <strong>The Kamukama Review</strong></span>
-            <span id="modalMeta">January 2026 · 10 min read</span>
+            <span id="modalMeta"></span>
           </div>
           <!-- Article content will be injected here by script.js -->
           <div id="modalContent"></div>

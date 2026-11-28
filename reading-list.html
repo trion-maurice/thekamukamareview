@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Your saved articles from The Kamukama Review."
+    />
+    <title>Reading List - The Kamukama Review</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+  </head>
+
+  <body>
+    <div class="top-progress" id="topProgress"></div>
+
+    <header>
+      <div class="container nav">
+        <a href="index.html" class="brand">
+          <strong>The Kamukama Review</strong>
+          <span>Law · Faith · Ideas</span>
+        </a>
+
+        <nav>
+          <ul id="navMenu">
+            <li><a href="articles.html">Articles</a></li>
+            <li><a href="categories.html">Categories</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="newsletter.html">Newsletter</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <button class="icon-btn" id="searchBtn" title="Search">⌕</button>
+          <button class="icon-btn" id="darkBtn" title="Toggle dark mode">◐</button>
+          <button class="menu-btn" id="menuBtn" title="Menu">☰</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <h2>Reading List</h2>
+              <p>Saved here. Remove articles here whenever you like.</p>
+            </div>
+          </div>
+          <div class="articles-grid" id="readingListGrid" aria-busy="true"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-grid">
+        <p class="footer-copyright">
+          &copy; 2026 The Kamukama Review. All rights reserved.
+        </p>
+        <div class="footer-links">
+          <a href="mailto:contact@example.com" class="social-email" aria-label="Email">
+            <i class="fa-solid fa-envelope"></i>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="search-overlay" id="searchOverlay">
+      <div class="search-box">
+        <div class="search-top">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search topics, cases, authors, categories..."
+          />
+          <button class="icon-btn" id="closeSearch">×</button>
+        </div>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+    </div>
+
+    <div class="article-modal" id="articleModal">
+      <div class="article-progress">
+        <span id="articleProgress"></span>
+      </div>
+      <div class="article-shell">
+        <button class="btn article-close" onclick="closeArticle()">← Back to site</button>
+        <div class="article-cover"></div>
+        <article class="article-body">
+          <span class="tag" id="modalCategory"></span>
+          <h1 id="modalTitle"></h1>
+          <div class="author-row">
+            <span id="modalMeta"></span>
+          </div>
+          <div id="modalContent"></div>
+          <div class="article-tools">
+            <button class="btn primary">Download PDF</button>
+            <button class="btn" onclick="shareArticle()">Share Article</button>
+            <button class="btn">Save to Reading List</button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>

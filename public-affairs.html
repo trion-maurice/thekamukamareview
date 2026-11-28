@@ -48,15 +48,9 @@
       <section>
         <div class="container">
           <div class="section-head reveal">
-            <h2>Public Affairs Articles</h2>
-            <p>
-              Explore articles on governance, democracy, technology, African
-              affairs, policy, ethics, and society.
-            </p>
+            <h2 class="skeleton skeleton-line" data-category-heading></h2>
           </div>
-          <div class="articles-grid" id="categoryArticlesGrid">
-            <!-- Articles for 'Public Affairs' category will be rendered here by script.js -->
-          </div>
+          <div class="articles-grid" id="categoryArticlesGrid" aria-busy="true"></div>
         </div>
       </section>
     </main>
@@ -128,11 +122,10 @@
         </button>
         <div class="article-cover"></div>
         <article class="article-body">
-          <span class="tag" id="modalCategory">Law</span>
-          <h1 id="modalTitle">Article Title</h1>
+          <span class="tag" id="modalCategory"></span>
+          <h1 id="modalTitle"></h1>
           <div class="author-row">
-            <span>By <strong>The Kamukama Review</strong></span>
-            <span id="modalMeta">January 2026 · 10 min read</span>
+            <span id="modalMeta"></span>
           </div>
           <!-- Article content will be injected here by script.js -->
           <div id="modalContent"></div>

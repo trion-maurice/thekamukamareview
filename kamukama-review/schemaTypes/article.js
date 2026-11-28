@@ -1,4 +1,5 @@
 import { defineType, defineField } from 'sanity'
+import {richTextBlock} from './richTextBlock'
 
 export const article = defineType({
   name: 'article',
@@ -46,9 +47,17 @@ export const article = defineType({
     }),
     defineField({
       name: 'content',
-      title: 'Article Content',
+      title: 'Legacy Article Content',
       type: 'text',
       rows: 10,
+      hidden: true,
+      readOnly: true,
+    }),
+    defineField({
+      name: 'richContent',
+      title: 'Article Content',
+      type: 'array',
+      of: [richTextBlock],
     }),
   ],
 })
