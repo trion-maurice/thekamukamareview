@@ -3,7 +3,7 @@ const DATASET = "production";
 const API_URL = `https://${PROJECT_ID}.api.sanity.io/v2021-10-21/data/query/${DATASET}`;
 const CONTENT_QUERY = `{
   "articles": *[_type == "article"] | order(date desc){
-    _id, title, category, excerpt, date, readTime, keywords,
+    _id, "slug": slug.current, title, category, excerpt, date, readTime, keywords,
     "content": coalesce(richContent, content)
   },
   "categories": *[_type == "category"] | order(order asc){
@@ -18,8 +18,8 @@ const CONTENT_QUERY = `{
     heading, teaser, bio, "imageUrl": image.asset->url
   },
   "settings": *[_type == "settings"][0]{
-    featuredArticle->{ _id, title, category, excerpt, date, readTime, keywords, "content": coalesce(richContent, content) },
-    recommendedArticles[]->{ _id, title, category, excerpt, date, readTime, keywords, "content": coalesce(richContent, content) },
+    featuredArticle->{ _id, "slug": slug.current, title, category, excerpt, date, readTime, keywords, "content": coalesce(richContent, content) },
+    recommendedArticles[]->{ _id, "slug": slug.current, title, category, excerpt, date, readTime, keywords, "content": coalesce(richContent, content) },
     tagline, email, twitter, linkedin, copyrightText
   }
 }`;
@@ -41,8 +41,10 @@ const categoryRoutes = {
 };
 
 let articles = [];
+let currentArticle = null;
 let contentLoaded = false;
 let contentLoadError = false;
+const READING_LIST_STORAGE_KEY = "kamukama-reading-list";
 
 const articleModal = document.getElementById("articleModal");
 const modalTitle = document.getElementById("modalTitle");
@@ -53,10 +55,21 @@ const modalContent = document.getElementById("modalContent");
 const searchOverlay = document.getElementById("searchOverlay");
 const searchInput = document.getElementById("searchInput");
 const searchResults = document.getElementById("searchResults");
+const articleTools = articleModal && articleModal.querySelector(".article-tools");
+const downloadPdfButton = articleTools && articleTools.querySelector("button:first-child");
+const saveToReadingListButton = articleTools && articleTools.querySelector("button:last-of-type");
+let articleActionStatus = null;
+
+if (articleTools) {
+  articleActionStatus = document.createElement("span");
+  articleActionStatus.className = "article-action-status";
+  articleActionStatus.setAttribute("role", "status");
+  articleTools.appendChild(articleActionStatus);
+}
 
 function showContentSkeletons() {
   document.querySelectorAll(
-    "#articlesGrid, #latestArticlesGrid, #categoryArticlesGrid, #recommendedReadingGrid",
+    "#articlesGrid, #latestArticlesGrid, #categoryArticlesGrid, #recommendedReadingGrid, #readingListGrid",
   ).forEach((grid) => {
     const count = grid.id === "recommendedReadingGrid" ? 1 : 3;
     grid.innerHTML = Array.from({ length: count }, () => `
@@ -320,8 +333,91 @@ function renderArticleBody(article) {
   renderPortableText(modalContent, article.content || []);
 }
 
+function getArticleUrl(article) {
+  const key = article.slug || article._id;
+  if (!key) throw new Error("Article has no slug or ID for a shareable URL.");
+  const url = new URL(window.location.href);
+  url.searchParams.set("article", key);
+  return url.toString();
+}
+
+function showArticleActionMessage(message) {
+  if (articleActionStatus) articleActionStatus.textContent = message;
+}
+
+function readReadingList() {
+  const stored = window.localStorage.getItem(READING_LIST_STORAGE_KEY);
+  if (stored === null) return [];
+  const readingList = JSON.parse(stored);
+  if (!Array.isArray(readingList) || !readingList.every((item) => item && typeof item.id === "string")) {
+    throw new TypeError("Saved reading list data has an invalid shape.");
+  }
+  return readingList;
+}
+
+function updateReadingListButton() {
+  if (!saveToReadingListButton || !currentArticle) return;
+  try {
+    const key = currentArticle._id || currentArticle.slug;
+    if (!key) throw new Error("Article has no ID for the reading list.");
+    const isSaved = readReadingList().some((saved) => saved && saved.id === key);
+    saveToReadingListButton.textContent = isSaved
+      ? "Remove from Reading List"
+      : "Save to Reading List";
+    saveToReadingListButton.setAttribute("aria-pressed", String(isSaved));
+  } catch (error) {
+    console.error("Unable to read the reading list:", error);
+    showArticleActionMessage("Your reading list could not be loaded on this device.");
+  }
+}
+
+function toggleSavedArticle() {
+  if (!currentArticle) return;
+  const key = currentArticle._id || currentArticle.slug;
+  if (!key) {
+    showArticleActionMessage("This article could not be saved because it has no ID.");
+    return;
+  }
+
+  try {
+    const readingList = readReadingList();
+    const savedIndex = readingList.findIndex((saved) => saved && saved.id === key);
+    if (savedIndex >= 0) {
+      readingList.splice(savedIndex, 1);
+      showArticleActionMessage("Removed from your reading list.");
+    } else {
+      readingList.push({
+        id: key,
+        slug: currentArticle.slug || "",
+        title: currentArticle.title || "Untitled",
+        category: currentArticle.category || "",
+        excerpt: currentArticle.excerpt || "",
+        date: currentArticle.date || "",
+        readTime: currentArticle.readTime || "",
+        url: getArticleUrl(currentArticle),
+      });
+      showArticleActionMessage("Saved to your reading list on this device.");
+    }
+    window.localStorage.setItem(READING_LIST_STORAGE_KEY, JSON.stringify(readingList));
+    updateReadingListButton();
+  } catch (error) {
+    console.error("Unable to update the reading list:", error);
+    showArticleActionMessage("Could not update your reading list. Check this browser's storage settings.");
+  }
+}
+
+function downloadArticlePdf() {
+  if (!currentArticle) return;
+  showArticleActionMessage('Choose "Save as PDF" in your browser print dialog.');
+  window.print();
+}
+
 function openArticle(article) {
   if (!article || !articleModal || !modalTitle || !modalCategory || !modalMeta) return;
+  currentArticle = article;
+  window.history.replaceState(window.history.state, "", getArticleUrl(article));
+  if (articleActionStatus) articleActionStatus.textContent = "";
+  updateReadingListButton();
   modalTitle.textContent = article.title || "Untitled";
   modalCategory.textContent = article.category || "";
   modalMeta.textContent = [formatDate(article.date), article.readTime].filter(Boolean).join(" · ");
@@ -336,6 +432,13 @@ function closeArticle() {
   if (!articleModal) return;
   articleModal.classList.remove("active");
   document.body.style.overflow = "";
+  currentArticle = null;
+  const url = new URL(window.location.href);
+  if (url.searchParams.has("article")) {
+    url.searchParams.delete("article");
+    window.history.replaceState(window.history.state, "", url.toString());
+  }
+  if (articleActionStatus) articleActionStatus.textContent = "";
 }
 
 function renderSearchResults(query) {
@@ -540,6 +643,72 @@ function renderRecommended(recommended) {
   });
 }
 
+function renderReadingList() {
+  const grid = document.getElementById("readingListGrid");
+  if (!grid) return;
+
+  let savedArticles;
+  try {
+    savedArticles = readReadingList();
+  } catch (error) {
+    console.error("Unable to load the reading list:", error);
+    setEmptyState(grid, "Your reading list could not be loaded from this browser.");
+    return;
+  }
+
+  grid.replaceChildren();
+  if (!savedArticles.length) {
+    setEmptyState(grid, "Your reading list is empty. Save an article to see it here.");
+    return;
+  }
+
+  savedArticles.forEach((saved) => {
+    const article = articles.find(
+      (item) => item._id === saved.id || (saved.slug && item.slug === saved.slug),
+    );
+    const entry = document.createElement("div");
+    entry.className = "reading-list-item";
+
+    if (article) {
+      const card = makeArticleCard(article);
+      entry.appendChild(card);
+      observer.observe(card);
+    } else {
+      const unavailable = document.createElement("article");
+      unavailable.className = "article-card reading-list-unavailable";
+      const title = document.createElement("h3");
+      title.textContent = saved.title || "Unavailable article";
+      const message = document.createElement("p");
+      message.textContent = "This article is no longer published.";
+      unavailable.append(title, message);
+      entry.appendChild(unavailable);
+    }
+
+    const removeButton = document.createElement("button");
+    removeButton.className = "btn reading-list-remove";
+    removeButton.type = "button";
+    removeButton.textContent = "Remove from Reading List";
+    removeButton.addEventListener("click", () => removeSavedArticle(saved.id));
+    entry.appendChild(removeButton);
+    grid.appendChild(entry);
+  });
+  setLoadingComplete(grid);
+}
+
+function removeSavedArticle(articleId) {
+  try {
+    const savedArticles = readReadingList().filter((saved) => saved.id !== articleId);
+    window.localStorage.setItem(READING_LIST_STORAGE_KEY, JSON.stringify(savedArticles));
+    renderReadingList();
+  } catch (error) {
+    console.error("Unable to remove the article from the reading list:", error);
+    setEmptyState(
+      document.getElementById("readingListGrid"),
+      "Could not update your reading list. Check this browser's storage settings.",
+    );
+  }
+}
+
 function renderFooter(settings = {}) {
   const socialLinks = [
     [".social-email", settings.email ? `mailto:${settings.email}` : ""],
@@ -584,7 +753,7 @@ function renderPageArticles(categoryDocuments) {
 function showLoadError() {
   const message = "Content could not be loaded. Please try again later.";
   document.querySelectorAll(
-    "#articlesGrid, #latestArticlesGrid, #categoryArticlesGrid, #recommendedReadingGrid, #categoryGrid",
+    "#articlesGrid, #latestArticlesGrid, #categoryArticlesGrid, #recommendedReadingGrid, #categoryGrid, #readingListGrid",
   ).forEach((grid) => setEmptyState(grid, message));
   document.querySelectorAll(".hero-copy, .featured-card, .quote-band, #about").forEach((element) => {
     element.hidden = true;
@@ -616,7 +785,15 @@ async function loadSanityContent() {
     renderRecommended(result.settings && result.settings.recommendedArticles);
     renderCategories(result.categories);
     renderPageArticles(result.categories);
+    renderReadingList();
     renderFooter(result.settings || {});
+    const requestedArticleKey = new URLSearchParams(window.location.search).get("article");
+    if (requestedArticleKey) {
+      const requestedArticle = articles.find(
+        (article) => article.slug === requestedArticleKey || article._id === requestedArticleKey,
+      );
+      if (requestedArticle) openArticle(requestedArticle);
+    }
     if (searchOverlay && searchOverlay.classList.contains("active")) {
       renderSearchResults(searchInput ? searchInput.value : "");
     }
@@ -633,6 +810,17 @@ async function loadSanityContent() {
 
 const menuBtn = document.getElementById("menuBtn");
 const navMenu = document.getElementById("navMenu");
+if (navMenu && !navMenu.querySelector('a[href="reading-list.html"]')) {
+  const readingListItem = document.createElement("li");
+  const readingListLink = document.createElement("a");
+  readingListLink.href = "reading-list.html";
+  readingListLink.textContent = "Reading List";
+  if (window.location.pathname.toLowerCase().endsWith("/reading-list.html")) {
+    readingListLink.setAttribute("aria-current", "page");
+  }
+  readingListItem.appendChild(readingListLink);
+  navMenu.appendChild(readingListItem);
+}
 if (menuBtn && navMenu) {
   menuBtn.addEventListener("click", () => navMenu.classList.toggle("active"));
 }
@@ -688,24 +876,52 @@ if (articleModal) {
   });
 }
 
-function shareArticle() {
-  if (!modalTitle) return;
+async function shareArticle() {
+  if (!currentArticle || !modalTitle) return;
+  const title = currentArticle.title || modalTitle.textContent;
+  let url;
+  try {
+    url = getArticleUrl(currentArticle);
+  } catch (error) {
+    console.error("Unable to create an article link:", error);
+    showArticleActionMessage("This article could not be shared.");
+    return;
+  }
   const shareData = {
-    title: modalTitle.textContent,
-    text: "Read this article from The Kamukama Review.",
-    url: window.location.href,
+    title,
+    text: `Read "${title}" from The Kamukama Review.`,
+    url,
   };
   if (navigator.share) {
-    navigator.share(shareData).catch((error) => {
-      if (error.name !== "AbortError") console.error("Unable to share article:", error);
-    });
-  } else if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(shareData.url)
-      .then(() => alert("Article link copied to clipboard."))
-      .catch((error) => console.error("Unable to copy article link:", error));
-  } else {
-    window.prompt("Copy this article link:", shareData.url);
+    try {
+      await navigator.share(shareData);
+      showArticleActionMessage("Article shared.");
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      console.error("Unable to share article:", error);
+    }
   }
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(url);
+      showArticleActionMessage("Article link copied to clipboard.");
+    } else {
+      window.prompt("Copy this article link:", url);
+      showArticleActionMessage("Copy the article link from the prompt to share it.");
+    }
+  } catch (error) {
+    console.error("Unable to copy article link:", error);
+    showArticleActionMessage("Unable to share the article from this browser.");
+  }
+}
+
+if (downloadPdfButton) {
+  downloadPdfButton.addEventListener("click", downloadArticlePdf);
+}
+if (saveToReadingListButton) {
+  saveToReadingListButton.addEventListener("click", toggleSavedArticle);
 }
 
 const newsletterForm = document.getElementById("newsletterForm");

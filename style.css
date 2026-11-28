@@ -391,6 +391,24 @@ section {
   gap: 22px;
 }
 
+.reading-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reading-list-item .article-card {
+  flex: 1;
+}
+
+.reading-list-remove {
+  align-self: flex-start;
+}
+
+.reading-list-unavailable {
+  cursor: default;
+}
+
 .article-card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -877,6 +895,16 @@ footer {
   border-top: 1px solid var(--line);
 }
 
+.article-action-status {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.article-action-status:empty {
+  display: none;
+}
+
 .notes {
   margin-top: 34px;
   padding-top: 26px;
@@ -988,5 +1016,67 @@ footer {
 
   .article-cover {
     min-height: 240px;
+  }
+}
+
+@media print {
+  @page {
+    margin: 18mm;
+  }
+
+  body > :not(#articleModal) {
+    display: none !important;
+  }
+
+  #articleModal.active {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  #articleModal.active .article-progress,
+  #articleModal.active .article-close,
+  #articleModal.active .article-cover,
+  #articleModal.active .article-tools {
+    display: none !important;
+  }
+
+  #articleModal.active .article-shell {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  #articleModal.active .article-body {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: #fff;
+    box-shadow: none;
+    color: #111;
+  }
+
+  #articleModal.active .article-body h1 {
+    margin-top: 0;
+    font-size: 30pt;
+    line-height: 1.15;
+  }
+
+  #articleModal.active .article-body p,
+  #articleModal.active .article-body li {
+    color: #222;
+  }
+
+  #articleModal.active .article-body h1,
+  #articleModal.active .article-body h2,
+  #articleModal.active .article-body h3,
+  #articleModal.active .article-body h4 {
+    break-after: avoid;
   }
 }
