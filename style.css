@@ -34,6 +34,10 @@ body.dark {
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -170,6 +174,61 @@ nav a:hover {
   align-items: stretch;
 }
 
+.hero-grid.featured-only {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 760px;
+}
+
+.skeleton {
+  color: transparent !important;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--soft) 25%,
+    color-mix(in srgb, var(--soft) 55%, var(--surface)) 50%,
+    var(--soft) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-line {
+  width: min(100%, 220px);
+  min-height: 1em;
+}
+
+.hero h1.skeleton-line {
+  width: min(100%, 620px);
+  min-height: 2.5em;
+}
+
+.hero .skeleton-lines {
+  min-height: 6em;
+}
+
+.skeleton-card {
+  pointer-events: none;
+}
+
+.skeleton-card .skeleton-line {
+  min-height: 1.2em;
+}
+
+.skeleton-card .skeleton-lines {
+  min-height: 5em;
+}
+
+.content-status {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
 .kicker {
   color: var(--accent);
   text-transform: uppercase;
@@ -238,11 +297,7 @@ nav a:hover {
 }
 
 .featured-image {
-  min-height: 270px;
-  background:
-    linear-gradient(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.18)),
-    url("https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80")
-      center/cover;
+  display: none;
 }
 
 .featured-content {
@@ -322,6 +377,13 @@ section {
   justify-content: space-between;
 }
 
+.article-card[role="button"] {
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  width: 100%;
+}
+
 .article-card:hover {
   transform: translateY(-6px);
   box-shadow: var(--shadow);
@@ -387,6 +449,12 @@ section {
   font-size: 0.9rem;
 }
 
+.category-card small {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+}
+
 /* Quote */
 .quote-band {
   background: var(--navy);
@@ -432,10 +500,7 @@ section {
 
 .portrait {
   border-radius: 30px;
-  background:
-    linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12)),
-    url("kamukama.jpg")
-      center/cover;
+  background: var(--soft) center/cover;
   min-height: 440px;
   border: 1px solid var(--line);
 }
