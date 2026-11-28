@@ -3,19 +3,23 @@ const DATASET = "production";
 const API_URL = `https://${PROJECT_ID}.api.sanity.io/v2021-10-21/data/query/${DATASET}`;
 const CONTENT_QUERY = `{
   "articles": *[_type == "article"] | order(date desc){
-    _id, title, category, excerpt, date, readTime, keywords, content
+    _id, title, category, excerpt, date, readTime, keywords,
+    "content": coalesce(richContent, content)
   },
   "categories": *[_type == "category"] | order(order asc){
     _id, title, "slug": slug.current, description, order
   },
   "hero": *[_type == "hero"][0]{ kicker, title, mission },
-  "quote": *[_type == "quote"][0]{ quoteText, author },
+  "quote": *[_type == "quote"][0]{
+    "quoteText": coalesce(richText, quoteText),
+    author
+  },
   "about": *[_type == "about"][0]{
     heading, teaser, bio, "imageUrl": image.asset->url
   },
   "settings": *[_type == "settings"][0]{
-    featuredArticle->{ _id, title, category, excerpt, date, readTime, keywords, content },
-    recommendedArticles[]->{ _id, title, category, excerpt, date, readTime, keywords, content },
+    featuredArticle->{ _id, title, category, excerpt, date, readTime, keywords, "content": coalesce(richContent, content) },
+    recommendedArticles[]->{ _id, title, category, excerpt, date, readTime, keywords, "content": coalesce(richContent, content) },
     tagline, email, twitter, linkedin, copyrightText
   }
 }`;
@@ -210,18 +214,110 @@ function renderCategories(categoryDocuments) {
   setLoadingComplete(grid);
 }
 
+function safePortableTextHref(href) {
+  const value = typeof href === "string" ? href.trim() : "";
+  return /^(https?:\/\/|mailto:|tel:)/i.test(value) ? value : "";
+}
+
+function renderPortableText(container, blocks) {
+  container.replaceChildren();
+  if (typeof blocks === "string") {
+    blocks = blocks
+      .split(/\n\s*\n/)
+      .map((text) => text.trim())
+      .filter(Boolean)
+      .map((text) => ({
+        _type: "block",
+        children: [{ _type: "span", text, marks: [] }],
+      }));
+  }
+  if (!Array.isArray(blocks)) return;
+
+  const blockTags = {
+    normal: "p",
+    h1: "h1",
+    h2: "h2",
+    h3: "h3",
+    h4: "h4",
+    blockquote: "blockquote",
+  };
+  let listStack = [];
+
+  const renderInline = (element, block) => {
+    const markDefs = new Map((block.markDefs || []).map((definition) => [definition._key, definition]));
+    (block.children || []).forEach((child) => {
+      if (child._type !== "span") return;
+      let node = document.createTextNode(child.text || "");
+      (child.marks || []).forEach((mark) => {
+        const definition = markDefs.get(mark);
+        let wrapper;
+        if (definition && definition._type === "link") {
+          const href = safePortableTextHref(definition.href);
+          if (href) {
+            wrapper = document.createElement("a");
+            wrapper.href = href;
+            if (/^https?:\/\//i.test(href)) {
+              wrapper.target = "_blank";
+              wrapper.rel = "noopener noreferrer";
+            }
+          }
+        } else {
+          const tag = {
+            strong: "strong",
+            em: "em",
+            underline: "u",
+            "strike-through": "s",
+            code: "code",
+          }[mark];
+          if (tag) wrapper = document.createElement(tag);
+        }
+        if (wrapper) {
+          wrapper.appendChild(node);
+          node = wrapper;
+        }
+      });
+      element.appendChild(node);
+    });
+  };
+
+  blocks.forEach((block) => {
+    if (!block || block._type !== "block") return;
+    if (block.listItem === "bullet" || block.listItem === "number") {
+      const listType = block.listItem === "number" ? "ol" : "ul";
+      const level = Math.max(1, Math.min(Number(block.level) || 1, listStack.length + 1));
+      while (listStack.length > level) listStack.pop();
+      if (listStack.length === level && listStack[level - 1].type !== listType) {
+        listStack.pop();
+      }
+      while (listStack.length < level) {
+        const parent = listStack.length
+          ? listStack[listStack.length - 1].lastItem
+          : container;
+        if (!parent) break;
+        const list = document.createElement(listType);
+        parent.appendChild(list);
+        listStack.push({ type: listType, element: list, lastItem: null });
+      }
+      const currentList = listStack[listStack.length - 1];
+      if (!currentList) return;
+      const item = document.createElement("li");
+      renderInline(item, block);
+      currentList.element.appendChild(item);
+      currentList.lastItem = item;
+      return;
+    }
+
+    listStack = [];
+    const tag = blockTags[block.style] || "p";
+    const element = document.createElement(tag);
+    renderInline(element, block);
+    container.appendChild(element);
+  });
+}
+
 function renderArticleBody(article) {
   if (!modalContent) return;
-  modalContent.replaceChildren();
-  String(article.content || "")
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean)
-    .forEach((text) => {
-      const paragraph = document.createElement("p");
-      paragraph.textContent = text;
-      modalContent.appendChild(paragraph);
-    });
+  renderPortableText(modalContent, article.content || []);
 }
 
 function openArticle(article) {
@@ -364,13 +460,18 @@ function renderQuote(quote) {
   const section = band.closest("section");
   const blockquote = band.querySelector("blockquote");
   const cite = band.querySelector("cite");
-  if (!quote || (!quote.quoteText && !quote.author)) {
+  const hasQuoteText = Array.isArray(quote && quote.quoteText)
+    ? quote.quoteText.some((block) =>
+        Array.isArray(block.children) && block.children.some((child) => Boolean(child.text)),
+      )
+    : Boolean(quote && quote.quoteText);
+  if (!quote || (!hasQuoteText && !quote.author)) {
     if (section) section.hidden = true;
     return;
   }
   if (blockquote) {
     blockquote.classList.remove("skeleton", "skeleton-lines");
-    blockquote.textContent = quote.quoteText || "";
+    renderPortableText(blockquote, quote.quoteText || []);
     blockquote.setAttribute("aria-busy", "false");
   }
   if (cite) {
@@ -378,12 +479,6 @@ function renderQuote(quote) {
     cite.textContent = quote.author || "";
     cite.hidden = !quote.author;
   }
-}
-
-function portableTextToString(block) {
-  return Array.isArray(block && block.children)
-    ? block.children.map((child) => child.text || "").join("")
-    : "";
 }
 
 function renderAbout(about) {
@@ -405,16 +500,14 @@ function renderAbout(about) {
     heading.hidden = !about.heading;
   }
   if (copy) {
-    copy.replaceChildren();
     const isAboutPage = window.location.pathname.toLowerCase().endsWith("/about.html");
-    const paragraphs = isAboutPage
-      ? (about.bio || []).map(portableTextToString).filter(Boolean)
-      : [about.teaser || portableTextToString((about.bio || [])[0])].filter(Boolean);
-    paragraphs.forEach((text) => {
-      const paragraph = document.createElement("p");
-      paragraph.textContent = text;
-      copy.appendChild(paragraph);
-    });
+    if (isAboutPage) {
+      renderPortableText(copy, about.bio || []);
+    } else if (about.teaser) {
+      renderPortableText(copy, about.teaser);
+    } else {
+      renderPortableText(copy, (about.bio || []).slice(0, 1));
+    }
   }
   if (portrait) {
     portrait.classList.remove("skeleton", "skeleton-line", "skeleton-lines");

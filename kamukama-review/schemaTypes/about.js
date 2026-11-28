@@ -1,4 +1,5 @@
 import { defineType, defineField } from 'sanity'
+import {richTextBlock} from './richTextBlock'
 
 export const about = defineType({
   name: 'about',
@@ -7,7 +8,7 @@ export const about = defineType({
   fields: [
     defineField({ name: 'heading', title: 'Heading', type: 'string' }),
     defineField({ name: 'teaser', title: 'Homepage Short Teaser', type: 'text', rows: 3 }),
-    defineField({ name: 'bio', title: 'Full Bio (About Page)', type: 'array', of: [{ type: 'block' }] }),
+    defineField({ name: 'bio', title: 'Full Bio (About Page)', type: 'array', of: [richTextBlock] }),
     //image field for profile picture
     defineField({
       name: 'image',
