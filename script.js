@@ -45,6 +45,7 @@ let currentArticle = null;
 let contentLoaded = false;
 let contentLoadError = false;
 const READING_LIST_STORAGE_KEY = "kamukama-reading-list";
+let readingListNeedsRecoveryNotice = false;
 
 const articleModal = document.getElementById("articleModal");
 const modalTitle = document.getElementById("modalTitle");
@@ -95,12 +96,8 @@ function showContentSkeletons() {
   }
 
   document.querySelectorAll(
-    ".footer-links a[href='#'], .footer-links a[href='mailto:contact@example.com']",
+    ".footer-links .social-twitter[href='#'], .footer-links .social-linkedin[href='#'], .footer-links .social-email[href='mailto:contact@example.com']",
   ).forEach((link) => { link.hidden = true; });
-  document.querySelectorAll(".footer-copyright").forEach((element) => {
-    element.textContent = "";
-    element.hidden = true;
-  });
 }
 
 function setLoadingComplete(element) {
@@ -348,6 +345,12 @@ function showArticleActionMessage(message) {
 function readReadingList() {
   const stored = window.localStorage.getItem(READING_LIST_STORAGE_KEY);
   if (stored === null) return [];
+  if (stored.trim() === "undefined") {
+    window.localStorage.removeItem(READING_LIST_STORAGE_KEY);
+    readingListNeedsRecoveryNotice = true;
+    console.warn("Discarded an invalid reading list value; save articles again to rebuild the list.");
+    return [];
+  }
   const readingList = JSON.parse(stored);
   if (!Array.isArray(readingList) || !readingList.every((item) => item && typeof item.id === "string")) {
     throw new TypeError("Saved reading list data has an invalid shape.");
@@ -399,6 +402,7 @@ function toggleSavedArticle() {
       showArticleActionMessage("Saved to your reading list on this device.");
     }
     window.localStorage.setItem(READING_LIST_STORAGE_KEY, JSON.stringify(readingList));
+    readingListNeedsRecoveryNotice = false;
     updateReadingListButton();
   } catch (error) {
     console.error("Unable to update the reading list:", error);
@@ -658,7 +662,11 @@ function renderReadingList() {
 
   grid.replaceChildren();
   if (!savedArticles.length) {
-    setEmptyState(grid, "Your reading list is empty. Save an article to see it here.");
+    const message = readingListNeedsRecoveryNotice
+      ? "Your saved list contained invalid data and was cleared. Please save the articles again."
+      : "Your reading list is empty. Save an article to see it here.";
+    readingListNeedsRecoveryNotice = false;
+    setEmptyState(grid, message);
     return;
   }
 
@@ -721,6 +729,9 @@ function renderFooter(settings = {}) {
       if (href) link.href = href;
     });
   });
+  document.querySelectorAll(".footer-email-text").forEach((element) => {
+    element.textContent = settings.email || "";
+  });
   document.querySelectorAll(".footer-copyright").forEach((element) => {
     element.textContent = settings.copyrightText || "";
     element.hidden = !settings.copyrightText;
@@ -756,9 +767,6 @@ function showLoadError() {
     "#articlesGrid, #latestArticlesGrid, #categoryArticlesGrid, #recommendedReadingGrid, #categoryGrid, #readingListGrid",
   ).forEach((grid) => setEmptyState(grid, message));
   document.querySelectorAll(".hero-copy, .featured-card, .quote-band, #about").forEach((element) => {
-    element.hidden = true;
-  });
-  document.querySelectorAll(".footer-links a, .footer-copyright").forEach((element) => {
     element.hidden = true;
   });
   document.querySelectorAll("[data-category-heading]").forEach((heading) => {
